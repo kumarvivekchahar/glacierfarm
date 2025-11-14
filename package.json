@@ -1,0 +1,27 @@
+{
+  "name": "minimal-mern-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "postinstall": "npm run seed --workspace=@app/server || echo \"seed skipped\"",
+    "dev": "concurrently -n server,client -c blue,green \"npm:dev --workspace=@app/server\" \"npm:dev --workspace=@app/client\"",
+    "build": "npm run build --workspace=@app/client",
+    "test": "concurrently -n server,client -c yellow,magenta \"npm:test --workspace=@app/server\" \"npm:test --workspace=@app/client\"",
+    "seed": "npm run seed --workspace=@app/server"
+  },
+  "devDependencies": {
+    "concurrently": "9.1.0"
+  }
+}
+
+
+
+
+
+
+
+
