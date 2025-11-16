@@ -1,28 +1,41 @@
 {
-  "name": "minimal-mern-monorepo",
+  "name": "portable-cold-storage",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "workspaces": [
-    "packages/*"
-  ],
   "scripts": {
-    "postinstall": "npm run seed --workspace=@app/server || echo \"seed skipped\"",
-    "dev": "concurrently -n server,client -c blue,green \"npm:dev --workspace=@app/server\" \"npm:dev --workspace=@app/client\"",
-    "build": "npm run build --workspace=@app/client",
-    "test": "concurrently -n server,client -c yellow,magenta \"npm:test --workspace=@app/server\" \"npm:test --workspace=@app/client\"",
-    "seed": "npm run seed --workspace=@app/server"
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "netlify:dev": "netlify dev"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-validator": "^7.3.0",
+    "mongoose": "^8.4.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.9.6",
+    "serverless-http": "^4.0.0"
   },
   "devDependencies": {
-    "concurrently": "9.1.0"
+    "@eslint/js": "^9.39.1",
+    "@tailwindcss/postcss": "^4.1.17",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.1.0",
+    "autoprefixer": "^10.4.22",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "netlify-cli": "^17.22.1",
+    "nodemon": "^3.1.2",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.17",
+    "vite": "^7.2.2"
   }
 }
-
-
-
-
-
-
-
-
-

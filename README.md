@@ -1,170 +1,56 @@
-## Minimal MERN Monorepo (Plain JavaScript)
+# Portable Cold Storage - Netlify Deployment Guide
 
-A tiny, easy-to-understand MERN monorepo using npm workspaces. Plain JavaScript only — no TypeScript or heavy tooling.
+This guide will walk you through the process of deploying the Portable Cold Storage application to Netlify.
 
-### What's inside
-- `packages/server`: Express + Mongoose REST API under `/api/items`
-- `packages/client`: React app (Vite, JS)
-- `packages/shared`: Small shared JS helpers (API base URL, date formatter, validators)
-- `docker-compose.yml`: Starts MongoDB and the server
+## Prerequisites
 
-### Requirements addressed
-- Plain JS (ES modules)
-- Minimal dependencies
-- REST: GET/POST/PUT/DELETE on `/api/items`
-- Shared helpers imported by both server and client
-- Dev scripts from root
-- Tests: server (Jest + supertest + in-memory Mongo), client (Vitest)
+- A Netlify account
+- A MongoDB Atlas account (or another cloud-hosted MongoDB provider)
+- Git installed on your local machine
 
----
+## Deployment Steps
 
-## Quickstart
+1.  **Fork and Clone the Repository:**
+    - Fork this repository to your GitHub account.
+    - Clone your forked repository to your local machine.
 
-1) Install
+2.  **Create a `.env` File:**
+    - In the root of the project, create a new file named `.env`.
+    - Add the following environment variable to the file, replacing `<your-mongodb-uri>` with your actual MongoDB connection string:
+      ```
+      MONGO_URI=<your-mongodb-uri>
+      ```
 
-```bash
-npm install
-```
+3.  **Connect to Netlify:**
+    - Log in to your Netlify account.
+    - Click the "Add new site" button and select "Import an existing project."
+    - Choose your Git provider and select your forked repository.
 
-2) Start services (MongoDB + Server) via Docker
+4.  **Configure Build Settings:**
+    - Netlify will automatically detect the build settings from the `netlify.toml` file. You shouldn't need to change anything here.
+    - **Important:** You must add your `MONGO_URI` as an environment variable in the Netlify UI.
+      - Go to "Site settings" > "Build & deploy" > "Environment."
+      - Add a new variable with the key `MONGO_URI` and the value of your MongoDB connection string.
 
-```bash
-docker-compose up --build
-```
+5.  **Deploy Your Site:**
+    - Click the "Deploy site" button.
+    - Netlify will build and deploy your application. You can monitor the progress in the "Deploys" tab.
 
-Server runs on `http://localhost:3000`, Mongo on `localhost:27017`.
+## Local Development
 
-3) In another terminal, run client
+To run the application locally, you can use the Netlify CLI:
 
-```bash
-npm run dev --workspace=@app/client
-```
+1.  **Install Dependencies:**
+    ```
+    npm install
+    ```
 
-Client runs on `http://localhost:5173` and talks to the API at `http://localhost:3000/api`.
+2.  **Run the Development Server:**
+    ```
+    npm run netlify:dev
+    ```
+    - This will start the frontend and the serverless functions on `http://localhost:8888`.
 
-4) Run everything from root with one command (uses `concurrently`)
-
-```bash
-npm run dev
-```
-
-5) Tests
-
-```bash
-npm test
-```
-
----
-
-## Environment
-Copy `.env.example` files as needed:
-- `packages/server/.env.example` → `packages/server/.env` (optional for local non-docker dev)
-- `packages/client/.env.example` → `packages/client/.env` (optional)
-
-Defaults used in code:
-- `MONGO_URI`: `mongodb://localhost:27017/mern_minimal`
-- `PORT`: `3000`
-- `CLIENT_ORIGIN`: `http://localhost:5173`
-- `API_BASE`: `http://localhost:3000/api`
-
----
-
-## API Contract (Items)
-
-- `GET /api/items` → list all items
-- `GET /api/items/:id` → get one item
-- `POST /api/items` → create item
-  - body: `{ "name": "string", "description": "string" }`
-- `PUT /api/items/:id` → update item
-  - body: `{ "name": "string", "description": "string" }`
-- `DELETE /api/items/:id` → delete item
-
-### Example curl
-
-```bash
-# List
-curl http://localhost:3000/api/items
-
-# Create
-curl -X POST http://localhost:3000/api/items \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Item A","description":"First item"}'
-
-# Get one
-curl http://localhost:3000/api/items/<id>
-
-# Update
-curl -X PUT http://localhost:3000/api/items/<id> \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Item A+","description":"Updated"}'
-
-# Delete
-curl -X DELETE http://localhost:3000/api/items/<id>
-```
-
----
-
-## File Tree
-
-```text
-.
-├─ package.json
-├─ docker-compose.yml
-├─ README.md
-└─ packages
-   ├─ server
-   │  ├─ package.json
-   │  ├─ Dockerfile
-   │  ├─ .env.example
-   │  ├─ scripts
-   │  │  └─ seed.js
-   │  ├─ src
-   │  │  ├─ index.js
-   │  │  ├─ app.js
-   │  │  ├─ utils
-   │  │  │  └─ db.js
-   │  │  ├─ models
-   │  │  │  └─ item.js
-   │  │  ├─ routes
-   │  │  │  └─ items.js
-   │  │  └─ controllers
-   │  │     └─ itemController.js
-   │  └─ tests
-   │     └─ items.test.js
-   ├─ client
-   │  ├─ package.json
-   │  ├─ index.html
-   │  ├─ .env.example
-   │  ├─ src
-   │  │  ├─ main.jsx
-   │  │  ├─ App.jsx
-   │  │  ├─ api.js
-   │  │  ├─ styles.css
-   │  │  └─ pages
-   │  │     ├─ ItemsList.jsx
-   │  │     ├─ CreateItem.jsx
-   │  │     └─ ItemDetail.jsx
-   │  └─ tests
-   │     └─ App.test.js
-   └─ shared
-      ├─ package.json
-      └─ index.js
-```
-
----
-
-## Notes
-- Keep it small and replaceable: short files, minimal deps.
-- CORS enabled for `http://localhost:5173` in dev.
-- Server tests use `mongodb-memory-server` (no external DB needed).
-- Client uses fetch (no axios).
-
-
-
-
-
-
-
-
-
-
+**Note:** If you encounter issues with the `netlify dev` command, you can run the frontend and backend separately:
+- To run the frontend: `npm run dev`
+- To test the serverless functions, you will need to deploy them to a preview environment on Netlify.
